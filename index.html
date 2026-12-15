@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Editor Adi</title>
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--panel2:#1d2029;--line:#2a2e3a;--tx:#eceef4;--mut:#9097a8;--ac:#ffd54a;--acd:#2b2410}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* PIN */
+#lock{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100}
+.lockbox{width:min(340px,90vw);text-align:center}
+.lockbox h1{margin:0 0 4px;font-size:26px}
+.lockbox p{margin:0 0 20px;color:var(--mut)}
+.lockbox input{width:100%;padding:14px;text-align:center;font-size:22px;letter-spacing:.4em;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.lockbox input:focus{outline:2px solid var(--ac);border-color:transparent}
+.lockbox button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:var(--ac);color:#1a1500;font-weight:700}
+#lockerr{color:#ff7a7a;min-height:1.4em;margin-top:10px;font-size:14px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* Layout */
+#app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:24px 16px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.brand{padding:0 8px 22px}
+.brand b{font-size:21px;display:block}
+.brand span{color:var(--mut);font-size:13px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--mut)}
+nav button:hover{background:var(--panel2);color:var(--tx)}
+nav button.on{background:var(--acd);color:var(--ac);font-weight:600}
+.foot{margin-top:auto;padding:8px;color:var(--mut);font-size:12px}
+.foot button{background:none;border:0;color:var(--mut);padding:0;text-decoration:underline;font-size:12px}
+main{padding:28px clamp(16px,3vw,40px) 60px;min-width:0}
+main h2{margin:0 0 6px;font-size:24px}
+.sub{color:var(--mut);margin:0 0 22px}
+.page{max-width:1280px}
+
+/* Galeri */
+.tools{display:flex;flex-direction:column;gap:12px;margin-bottom:22px;position:sticky;top:0;background:linear-gradient(var(--bg) 85%,transparent);padding:8px 0 10px;z-index:5}
+#q{width:100%;max-width:520px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#q:focus{outline:2px solid var(--ac);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 13px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--mut);font-size:13px}
+.chip:hover{color:var(--tx)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#1a1500;font-weight:600}
+.count{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#454b5e}
+.thumb{position:relative;aspect-ratio:9/12;background:#000}
+.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;top:10px;left:10px;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);font-weight:700;font-size:13px;color:var(--ac)}
+.cbody{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cbody h3{margin:0;font-size:16px}
+.cbody p{margin:0;color:var(--mut);font-size:13px;flex:1}
+.use{margin-top:8px;padding:10px;border:0;border-radius:10px;background:var(--ac);color:#1a1500;font-weight:700}
+.use:hover{filter:brightness(1.08)}
+.empty{color:var(--mut);padding:40px 0}
+
+/* Halaman teks */
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
+.box h3{margin:0 0 8px}
+.box ol,.box ul{margin:0;padding-left:20px;color:#cfd3df}
+.box li{margin:6px 0}
+.box code,.cmd{font-family:ui-monospace,Consolas,monospace}
+.box code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:13px}
+.cta{padding:12px 20px;border:0;border-radius:12px;background:var(--ac);color:#1a1500;font-weight:700}
+
+/* Modal */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+.mbox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.mhead h3{margin:0;font-size:20px}
+.x{border:0;background:var(--panel2);width:34px;height:34px;border-radius:50%;font-size:18px}
+.sel{display:flex;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:18px}
+.sel video{width:52px;height:68px;object-fit:cover;border-radius:8px;background:#000}
+.sel .t{flex:1;min-width:0}
+.sel .t small{color:var(--mut);display:block;font-size:12px}
+.sel .t b{display:block}
+.ghost{padding:7px 14px;border:1px solid var(--line);background:none;border-radius:99px}
+.ghost:hover{border-color:var(--ac);color:var(--ac)}
+.f{margin-bottom:16px}
+.f label,.lab{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel2);padding:4px;border-radius:12px}
+.seg button{padding:9px;border:0;border-radius:9px;background:none;color:var(--mut)}
+.seg button.on{background:var(--acd);color:var(--ac);font-weight:600}
+.f input[type=text],.f select{width:100%;padding:11px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.f select option{background:#1d2029}
+.f input:focus,.f select:focus{outline:2px solid var(--ac);border-color:transparent}
+#fname{margin-top:8px}
+.gh{display:flex;align-items:center;gap:8px;color:var(--tx)!important;font-size:14px!important}
+.b-opt,.b-new{font-style:normal;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:99px;font-weight:700}
+.b-opt{background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
+.b-new{background:linear-gradient(90deg,#6ee7a0,#ffd54a);color:#1a1500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px;font-weight:600}
+.two select{width:100%;padding:11px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.two select:focus{outline:2px solid var(--ac);border-color:transparent}
+.hint{margin:8px 2px 0;color:var(--mut);font-size:12.5px}
+.sw{flex-wrap:nowrap!important;gap:9px!important}
+.f .brandbtn{display:flex;margin:0;color:var(--tx);flex:none;width:max-content;border-radius:8px!important;padding:5px 10px 5px 5px!important;white-space:nowrap;position:relative}
+.brandbtn i{border-radius:5px!important;background:var(--bc,#8b5cf6)!important;border:1px solid rgba(255,255,255,.25)}
+@media(max-width:420px){.sw{flex-wrap:wrap!important}.two{grid-template-columns:1fr}}
+.sw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px var(--panel)}
+.dot.on{border-color:var(--tx)}
+.brandbtn{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:1px dashed var(--line);border-radius:99px;background:none;font-size:13px;color:var(--mut)}
+.brandbtn.on{border-style:solid;border-color:var(--tx);color:var(--tx)}
+.brandbtn i{width:22px;height:22px;border-radius:50%;background:conic-gradient(#f55,#fd5,#5f8,#5af,#a6f,#f55);display:block}
+.brandbtn input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.opt{font-weight:400;font-size:11px;margin-left:6px;opacity:.7}
+.out{background:#0a0b0e;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:6px}
+.out .lab{color:var(--ac);letter-spacing:.08em;font-size:11px}
+.cmd{white-space:pre-wrap;word-break:break-word;font-size:13.5px;color:#e6e8ef;margin:0 0 12px}
+.copy{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#1a1500;font-weight:700}
+.copy.ok{background:#6ee7a0}
+.note{margin:12px 2px 0;color:var(--mut);font-size:13px}
+.picker{margin-bottom:16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;max-height:200px;overflow:auto;margin-top:8px}
+.pgrid button{padding:6px 0;border:1px solid var(--line);background:var(--panel2);border-radius:8px;font-weight:600;font-size:13px}
+.pgrid button:hover{border-color:var(--ac);color:var(--ac)}
+
+/* Mobile */
+#menu{display:none}
+@media(max-width:820px){
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:30;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none}
+ #menu{display:block;position:fixed;top:10px;left:10px;z-index:20;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+ main{padding-top:64px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="lock" hidden>
+  <form class="lockbox" id="lockform" autocomplete="off">
+    <h1>Editor Adi</h1>
+    <p>Katalog pribadi. Masukkan PIN.</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN" autofocus>
+    <div id="lockerr" role="alert"></div>
+    <button type="submit">Buka</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <button id="menu" aria-label="Menu">☰</button>
+  <aside id="side">
+    <div class="brand"><b>Editor Adi</b><span>Skill /editor + 100+ style editing</span></div>
+    <nav id="nav">
+      <button data-p="mulai">Mulai</button>
+      <button data-p="galeri">Galeri</button>
+      <button data-p="tutorial">Tutorial</button>
+      <button data-p="bantuan">Bantuan</button>
+    </nav>
+    <div class="foot"><button id="logout">Kunci lagi</button></div>
+  </aside>
+  <main>
+    <section class="page" id="p-mulai" hidden>
+      <h2>Selamat datang di Editor Adi</h2>
+      <p class="sub">Pilih style editing, racik perintahnya, tempel ke Claude. Selesai.</p>
+      <div class="box"><h3>3 langkah</h3>
+        <ol><li>Buka <b>Galeri</b>, cari style yang cocok sama konten lo.</li>
+        <li>Klik <b>Pakai style editing ini</b>, atur video, pembuka, penutup, dan warna.</li>
+        <li>Salin perintah, tempel di chat Claude (tab Code).</li></ol>
+      </div>
+      <button class="cta" data-go="galeri">Buka Galeri →</button>
+    </section>
+
+    <section class="page" id="p-galeri" hidden>
+      <h2>Galeri Style</h2>
+      <p class="sub">Cari berdasarkan nomor, nama style, atau kebutuhan konten.</p>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Cari: 046, Dasbor Gelap, tutorial, iklan…" aria-label="Cari style">
+        <div class="chips" id="chips"></div>
+        <div class="count" id="count"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="page" id="p-tutorial" hidden>
+      <h2>Tutorial</h2>
+      <p class="sub">Cara pakai dari nol.</p>
+      <div class="box"><h3>Siapin folder</h3>
+        <ol><li>Buka folder <b>Editor Adi</b> di Claude (tab Code).</li>
+        <li>Taruh video mentah di folder <code>raw</code>.</li></ol></div>
+      <div class="box"><h3>Racik perintah</h3>
+        <ol><li>Pilih style di Galeri, lalu klik <b>Pakai style editing ini</b>.</li>
+        <li>Pilih video: terbaru di folder raw, atau ketik nama file.</li>
+        <li>Opsional: ganti pembuka (3 detik pertama) dan penutup.</li>
+        <li>Pilih warna kata kunci, atau pakai warna merek lo sendiri.</li>
+        <li>Tulis kata kunci / catatan kalau perlu, lalu <b>Salin perintah</b>.</li></ol></div>
+      <div class="box"><h3>Jalankan</h3>
+        <ol><li>Tempel di chat Claude. Perintah diawali <code>/editor</code>.</li>
+        <li>Tunggu hasilnya keluar di folder output.</li></ol></div>
+    </section>
+
+    <section class="page" id="p-bantuan" hidden>
+      <h2>Bantuan</h2>
+      <p class="sub">Yang sering ditanyain.</p>
+      <div class="box"><h3>Pratinjau gak muncul?</h3><ul><li>Tunggu sebentar, video dimuat saat kartu kelihatan di layar.</li><li>Hemat data aktif atau mode baterai rendah kadang menahan autoplay.</li></ul></div>
+      <div class="box"><h3>Lupa PIN / mau kunci lagi?</h3><ul><li>Klik <b>Kunci lagi</b> di bawah sidebar untuk keluar.</li><li>PIN diganti lewat <code>node tools/build.mjs PINBARU</code>, lalu upload ulang.</li></ul></div>
+      <div class="box"><h3>Warna merek gua</h3><ul><li>Di pop-up, klik <b>Warna merek gua</b> lalu pilih warna. Tersimpan di browser ini.</li></ul></div>
+      <div class="box"><h3>Perintah gak jalan?</h3><ul><li>Pastikan Claude lagi buka folder Editor Adi dan ada videonya di folder <code>raw</code>.</li></ul></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mhead"><h3 id="mtitle">Racik perintah</h3><button class="x" id="mclose" aria-label="Tutup">×</button></div>
+
+    <div class="sel">
+      <video id="selvid" muted loop playsinline autoplay></video>
+      <div class="t"><small>Style editing utama</small><b id="seltitle"></b></div>
+      <button class="ghost" id="swap">Ganti</button>
+    </div>
+    <div class="picker" id="picker" hidden>
+      <input id="pq" type="search" placeholder="Cari style…" style="width:100%;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px">
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+
+    <div class="f"><span class="lab">Video yang mana?</span>
+      <div class="seg" id="vseg">
+        <button data-v="latest" class="on" type="button">Video terbaru di folder raw</button>
+        <button data-v="name" type="button">Ketik nama file</button>
+      </div>
+      <input type="text" id="fname" placeholder="contoh: promo-kopi.mp4" hidden>
+    </div>
+
+    <div class="f"><span class="lab gh">Gabung style editing <em class="b-opt">OPSIONAL</em><em class="b-new">BARU</em></span>
+      <div class="two">
+        <div><label for="pembuka">Pembuka (3 detik pertama)</label><select id="pembuka"></select></div>
+        <div><label for="penutup">Penutup</label><select id="penutup"></select></div>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+
+    <div class="f"><span class="lab">Warna kata kunci</span>
+      <div class="sw" id="sw"></div>
+    </div>
+
+    <div class="f"><label for="note">Kata kunci / catatan<span class="opt">OPSIONAL</span></label><input type="text" id="note" placeholder="contoh: kata kuncinya capek sama tidur nyenyak"></div>
+
+    <div class="out"><div class="lab">PERINTAH BUAT CLAUDE</div><pre class="cmd" id="cmd"></pre><button class="copy" id="copy">Salin perintah</button></div>
+    <p class="note">Tempel di chat Claude (tab Code) yang lagi buka folder Editor Adi.</p>
+  </div>
+</div>
+
+<script>
+const DATA={"styles":[{"k":"001","n":"Sinema Huruf","d":"Iklan talking head yang mau keliatan mahal, dari hook sampai ajakan","c":1,"m":"assets/preview/001.mp4"},{"k":"002","n":"Kartu Kaca","d":"Iklan dan konten edukasi yang bersih, rapi, kekinian","c":1,"m":"assets/preview/002.mp4"},{"k":"003","n":"Karaoke Tebal","d":"Iklan yang banyak ditonton tanpa suara, video cepet, jualan langsung","c":1,"m":"assets/preview/003.mp4"},{"k":"004","n":"Stabilo Neon","d":"Iklan yang hook-nya 1 kalimat tajam, konten tips atau tools yang mau keliatan bersih kekinian","c":1,"m":"assets/preview/004.mp4"},{"k":"005","n":"Daftar Nomor","d":"Konten yang isinya beberapa poin bernomor: rekomendasi tools, tips, alasan beli, kesalahan umum","c":1,"m":"assets/preview/005.mp4"},{"k":"006","n":"Miring Elegan","d":"Iklan atau konten cerita yang mau kesan kalem, mahal, gak rame","c":1,"m":"assets/preview/006.mp4"},{"k":"007","n":"Kartu Melayang","d":"Konten yang jelasin cara kerja, alur, tools, aplikasi, atau perbandingan","c":1,"m":"assets/preview/007.mp4"},{"k":"008","n":"Selingan Layar","d":"Konten yang butuh gambar buat jelasin omongan (angka, chat, aplikasi, file) biar gak full muka terus","c":1,"m":"assets/preview/008.mp4"},{"k":"009","n":"Campur Animasi","d":"Iklan talking head yang ada bagian jelasin (masalah, cara, alat), brand yang pengen kesan rapi atau editorial","c":1,"m":"assets/preview/009.mp4"},{"k":"010","n":"Stiker Jualan","d":"Iklan jualan langsung (produk digital, template, kelas, jasa) yang mau keliatan rame sekaligus jelasin produk","c":1,"m":"assets/preview/010.mp4"},{"k":"011","n":"Judul Nempel","d":"Iklan yang mau keliatan kayak konten biasa: opini, tips, cerita","c":1,"m":"assets/preview/011.mp4"},{"k":"012","n":"Balas Komentar","d":"Iklan yang jawab pertanyaan atau keraguan calon pembeli, iklan yang mau nyamar jadi konten organik","c":1,"m":"assets/preview/012.mp4"},{"k":"013","n":"Kalimat Bayang","d":"Pembuka yang kalimat pertamanya udah kuat: pertanyaan, masalah, janji","c":2,"m":"assets/preview/013.mp4"},{"k":"014","n":"Ketik Langsung","d":"Konten teknologi, software, AI, kerja digital, tips","c":2,"m":"assets/preview/014.mp4"},{"k":"015","n":"Sensor Kata","d":"Pembuka yang ada 1 kata jawaban atau bikin penasaran: nama produk, angka, kata kejutan","c":2,"m":"assets/preview/015.mp4"},{"k":"016","n":"Judul Pembuka","d":"Pembuka yang ada nama atau topik di awal kalimat","c":2,"m":"assets/preview/016.mp4"},{"k":"017","n":"Bingkai Rekam","d":"Behind the scene, vlog, review jujur, rekaman tanpa skrip, kreator jasa foto atau video","c":2,"m":"assets/preview/017.mp4"},{"k":"018","n":"Tarik Mundur","d":"Pembuka yang personal, emosional, ngajak ngobrol: kenalan, pengakuan, cerita","c":2,"m":"assets/preview/018.mp4"},{"k":"019","n":"Gelap Terang","d":"Pembuka dramatis, serius, ngajak ngebayangin","c":2,"m":"assets/preview/019.mp4"},{"k":"020","n":"Foto Hidup","d":"Cerita dulu vs sekarang, kenangan, perjalanan, behind the scene, personal branding","c":2,"m":"assets/preview/020.mp4"},{"k":"021","n":"Dorong Masuk","d":"Pengumuman, promo, ada yang baru, jualan langsung","c":2,"m":"assets/preview/021.mp4"},{"k":"022","n":"Sampul Majalah","d":"Pembuka yang punya 1 kata tema kuat: nama produk, topik, profesi","c":2,"m":"assets/preview/022.mp4"},{"k":"023","n":"Pawai Huruf","d":"Pembuka yang energinya tinggi: promo, pengumuman, ajakan","c":2,"m":"assets/preview/023.mp4"},{"k":"024","n":"Tulisan Hangat","d":"Konten organik ngobrol ke kamera: tips, cerita, opini, edukasi ringan","c":3,"m":"assets/preview/024.mp4"},{"k":"025","n":"Label Merah","d":"Konten organik ngobrol ke kamera yang informatif: edukasi, bisnis, keuangan, berita, opini","c":3,"m":"assets/preview/025.mp4"},{"k":"026","n":"Cap Stempel","d":"Konten ngobrol ke kamera yang ada kata penegasnya: cerita dulu vs sekarang, tips, opini, review singkat","c":3,"m":"assets/preview/026.mp4"},{"k":"027","n":"Kartu Poin","d":"Tips, review, penjelasan, cerita yang ada alurnya (masalah, cek, ternyata)","c":3,"m":"assets/preview/027.mp4"},{"k":"028","n":"Pesan Beruntun","d":"Konten ngobrol santai, curhat, cerita, tips singkat","c":3,"m":"assets/preview/028.mp4"},{"k":"029","n":"Gelombang Suara","d":"Potongan podcast, ngobrol santai, curhat, opini, review yang orangnya pakai mic","c":3,"m":"assets/preview/029.mp4"},{"k":"030","n":"Garis Progres","d":"Tips bernomor, tutorial, \"3 hal yang","c":3,"m":"assets/preview/030.mp4"},{"k":"031","n":"Ganti Latar","d":"Penjelasan, tutorial, review yang ada poin, angka, atau perbandingan sebelum-sesudah","c":3,"m":"assets/preview/031.mp4"},{"k":"032","n":"Satu Kata","d":"Konten tech / tools / tips yang ada alurnya, review aplikasi, kreator yang pengen tampilan rapi kekinian","c":3,"m":"assets/preview/032.mp4"},{"k":"033","n":"Pil Warna","d":"Konten santai, ceria, edukasi ringan, tips buat UMKM / anak muda","c":3,"m":"assets/preview/033.mp4"},{"k":"034","n":"Huruf Jumbo","d":"Konten semangat, hook jualan, \"bayangin kalau","c":3,"m":"assets/preview/034.mp4"},{"k":"035","n":"Tata Letak","d":"Konten estetik, personal branding, lifestyle, cerita, quotes","c":4,"m":"assets/preview/035.mp4"},{"k":"036","n":"Merah Krem","d":"Tips, edukasi, opini, dulu vs sekarang","c":4,"m":"assets/preview/036.mp4"},{"k":"037","n":"Tebal Tipis","d":"Storytelling, motivasi, promo yang pengen kesan sinematik dan mahal, konten kreator","c":4,"m":"assets/preview/037.mp4"},{"k":"038","n":"Montase Kata","d":"Storytelling, motivasi, konten kreator, promo yang pengen kesan sinematik dan mahal","c":4,"m":"assets/preview/038.mp4"},{"k":"039","n":"Tembus Pandang","d":"Tips, edukasi, storytelling, promo yang punya 1-2 kata kunci (istilah, nama produk, angka)","c":4,"m":"assets/preview/039.mp4"},{"k":"040","n":"Lapis Editorial","d":"Review produk, tips, edukasi, jualan","c":4,"m":"assets/preview/040.mp4"},{"k":"041","n":"Lingkar Kepala","d":"Opini, cerita, motivasi, konten kreator yang pengen efek 3D keren tapi tetep kalem","c":4,"m":"assets/preview/041.mp4"},{"k":"042","n":"Gema Kata","d":"Jualan dan promo (nama produk, harga, angka), opini, konten yang punya kata-kata penekanan","c":4,"m":"assets/preview/042.mp4"},{"k":"043","n":"Garis Tulis","d":"Storytelling, edukasi, promo yang punya kata atau angka penekanan (waktu, harga, hasil)","c":4,"m":"assets/preview/043.mp4"},{"k":"044","n":"Ubin Kata","d":"Tips dan edukasi yang banyak istilah, rangkuman fitur, list poin","c":4,"m":"assets/preview/044.mp4"},{"k":"045","n":"Gulir Kalimat","d":"Cerita pendek, quote, opini, voice over, atau video yang gak mau nampilin muka","c":4,"m":"assets/preview/045.mp4"},{"k":"046","n":"Dasbor Gelap","d":"Tips, edukasi, ngenalin produk / aplikasi, konten tech, buat yang gak mau nongol muka","c":5,"m":"assets/preview/046.mp4"},{"k":"047","n":"Kursor Klik","d":"Ngenalin alat / aplikasi / web, tutorial singkat, tips produktivitas, jualan produk digital","c":5,"m":"assets/preview/047.mp4"},{"k":"048","n":"Krem Rapi","d":"Tips / edukasi singkat, penjelasan bernomor per bab, konten personal brand yang kalem dan rapi","c":5,"m":"assets/preview/048.mp4"},{"k":"049","n":"Papan Kapur","d":"Edukasi / belajar, tips step by step, ngejelasin konsep dasar, konten guru / mentor","c":5,"m":"assets/preview/049.mp4"},{"k":"050","n":"Spidol Putih","d":"Ngejelasin proses / alur yang nyambung, brainstorming, tips bertahap, edukasi santai","c":5,"m":"assets/preview/050.mp4"},{"k":"051","n":"Cetak Biru","d":"Ngejelasin cara kerja / teknis, tutorial alat, konten teknologi / produk","c":5,"m":"assets/preview/051.mp4"},{"k":"052","n":"Koran Pagi","d":"Fakta unik, rangkuman berita, edukasi sains singkat, konten opini","c":5,"m":"assets/preview/052.mp4"},{"k":"053","n":"Guntingan Kertas","d":"Tips rumahan / DIY, parenting, resep, konten hangat dan santai","c":5,"m":"assets/preview/053.mp4"},{"k":"054","n":"Piksel Jadul","d":"Tips belajar / produktivitas, konten gaming, edukasi anak muda, konten lucu","c":5,"m":"assets/preview/054.mp4"},{"k":"055","n":"Bentuk Lentur","d":"Branding / desain, tips kreatif, ngenalin produk, konten startup ceria","c":5,"m":"assets/preview/055.mp4"},{"k":"056","n":"Tabung Nyala","d":"Konten malam / santai, lifestyle, self care, promo acara, musik","c":5,"m":"assets/preview/056.mp4"},{"k":"057","n":"Balok Pendar","d":"Konten daftar, langkah, struktur, rangkuman tips, VO tanpa muka","c":6,"m":"assets/preview/057.mp4"},{"k":"058","n":"Kubus Rakit","d":"Tips, edukasi, jualan, poin yang bisa digambar pakai ikon atau angka, VO tanpa muka","c":6,"m":"assets/preview/058.mp4"},{"k":"059","n":"Drama Boneka","d":"Cerita atau curhat lebay, komedi, reaksi, edukasi yang dikemas drama, VO tanpa muka","c":6,"m":"assets/preview/059.mp4"},{"k":"060","n":"Diorama Senja","d":"Cerita pendek, edukasi yang ada alur waktunya, konten UMKM atau keluarga, VO tanpa muka","c":6,"m":"assets/preview/060.mp4"},{"k":"061","n":"Kota Mainan","d":"Tips bisnis, UMKM, keuangan, konten yang bisa dipetain ke tempat, VO tanpa muka","c":6,"m":"assets/preview/061.mp4"},{"k":"062","n":"Origami Lembut","d":"Edukasi atau tips kreatif, daftar langkah 3-6 poin, konten lembut dan estetik, VO tanpa muka","c":6,"m":"assets/preview/062.mp4"},{"k":"063","n":"Krom Kilap","d":"Tips teknologi, gadget, aplikasi, tren, angka spek, konten anak muda, VO tanpa muka","c":6,"m":"assets/preview/063.mp4"},{"k":"064","n":"Balon Empuk","d":"Tips gaya hidup, kesehatan, kebiasaan, konten ceria, produk lucu, VO tanpa muka","c":6,"m":"assets/preview/064.mp4"},{"k":"065","n":"Tuts Mekanik","d":"Tips komputer, laptop, shortcut, coding, produktivitas, tools kerja, VO tanpa muka","c":6,"m":"assets/preview/065.mp4"},{"k":"066","n":"Bidak Jalan","d":"Langkah-langkah, tahapan, roadmap, tutorial urut, tips bisnis pemula, VO tanpa muka","c":6,"m":"assets/preview/066.mp4"},{"k":"067","n":"Galeri Gips","d":"Kebiasaan, rutinitas, tips produktif, cerita keseharian, motivasi, VO tanpa muka","c":6,"m":"assets/preview/067.mp4"},{"k":"068","n":"Kotak Cerita","d":"Iklan produk digital, aplikasi, jasa, toko online tanpa VO, cerita masalah lalu solusi yang ditutup ajakan","c":7,"m":"assets/preview/068.mp4"},{"k":"069","n":"Cahaya Jendela","d":"Produk skincare, kecantikan, makanan, fashion, produk fisik atau digital yang enak dipamerin, iklan yang pengen keliatan rapi dan premium","c":7,"m":"assets/preview/069.mp4"},{"k":"070","n":"Detak Warna","d":"Kutipan atau mindset pendek, pengumuman, promo singkat, ajakan yang butuh energi, lagu yang ketukannya jelas","c":7,"m":"assets/preview/070.mp4"},{"k":"071","n":"Lirik Mengalir","d":"Caption perasaan atau relate, kutipan, puisi pendek, cerita yang mengalir, konten malam atau healing, lagu kalem","c":7,"m":"assets/preview/071.mp4"},{"k":"072","n":"Mesin Ketik","d":"Surat atau pesan personal, cerita pendek, refleksi, kutipan yang ditulis, konten nostalgia","c":7,"m":"assets/preview/072.mp4"},{"k":"073","n":"Poster Tumpuk","d":"Pengumuman kelas, event, jadwal, buka order, launching, promo singkat","c":7,"m":"assets/preview/073.mp4"},{"k":"074","n":"Angka Gulung","d":"Listicle, daftar tips, top 3 atau top 5, kebiasaan, rekomendasi, langkah-langkah","c":7,"m":"assets/preview/074.mp4"},{"k":"075","n":"Papan Gabus","d":"Rencana atau jadwal, to-do, moodboard, rangkuman ide, catatan belajar, behind the scene","c":7,"m":"assets/preview/075.mp4"},{"k":"076","n":"Piringan Hitam","d":"Konten musik atau playlist, caption malam, kutipan, promo kafe atau event musik, nostalgia","c":7,"m":"assets/preview/076.mp4"},{"k":"077","n":"Pita Berjalan","d":"Promo toko, koleksi baru, diskon, launching produk, event","c":7,"m":"assets/preview/077.mp4"},{"k":"078","n":"Lorong Kata","d":"Opening atau intro, motivasi, resolusi, perjalanan, teaser, kutipan sinematik","c":7,"m":"assets/preview/078.mp4"},{"k":"079","n":"Kepala Bulat","d":"Kisah masa kecil atau keluarga, cerita hangat, kenangan, fiksi pendek yang ada tokoh dan kejadiannya","c":8,"m":"assets/preview/079.mp4"},{"k":"080","n":"Kisah Angka","d":"Cerita banding nabung, kerja, belanja, cicilan, hitungan sederhana, edukasi keuangan ringan","c":8,"m":"assets/preview/080.mp4"},{"k":"081","n":"Kelir Wayang","d":"Dongeng dan legenda Nusantara, cerita asal-usul tempat, cerita rakyat","c":8,"m":"assets/preview/081.mp4"},{"k":"082","n":"Panel Komik","d":"Cerita lucu atau memalukan di kantor, pengalaman kerja pertama, cerita orang pertama yang ada punchline","c":8,"m":"assets/preview/082.mp4"},{"k":"083","n":"Panggung Cerita","d":"Fakta sejarah teknologi, cerita pertama kali atau asal-usul, cerita kiriman yang gagal di tengah jalan","c":8,"m":"assets/preview/083.mp4"},{"k":"084","n":"Film Bisu","d":"Sejarah penemuan atau pertama kali, tokoh jaman dulu, cerita nostalgia","c":8,"m":"assets/preview/084.mp4"},{"k":"085","n":"Diorama Kotak","d":"Sejarah kota atau daerah, perubahan nama tempat, dulu vs sekarang","c":8,"m":"assets/preview/085.mp4"},{"k":"086","n":"Gerimis Sunyi","d":"Cerita sedih atau haru, misteri ringan, kisah tetangga atau keluarga","c":8,"m":"assets/preview/086.mp4"},{"k":"087","n":"Lampu Kamar","d":"Psikologi sehari-hari, tips atau alasan bernomor, kebiasaan, produktivitas, konten kenapa kita","c":8,"m":"assets/preview/087.mp4"},{"k":"088","n":"Situs Kuno","d":"Legenda atau sejarah candi, kerajaan, situs kuno, konten fakta sejarah tempat","c":8,"m":"assets/preview/088.mp4"},{"k":"089","n":"Sulam Benang","d":"Kisah keluarga, kenangan nenek atau orang tua, cerita haru, ucapan perpisahan","c":8,"m":"assets/preview/089.mp4"},{"k":"090","n":"Alas Potong","d":"Tutorial aplikasi atau web, demo fitur, kreator yang jelasin alat sambil keliatan mukanya","c":9,"m":"assets/preview/090.mp4"},{"k":"091","n":"Lampu Sorot","d":"Tutorial bertahap 3 sampai 5 langkah, onboarding produk, cara pakai yang berurutan","c":9,"m":"assets/preview/091.mp4"},{"k":"092","n":"Sinar Penunjuk","d":"Nunjukin 1 sampai 2 fitur, pengumuman fitur baru, jelasin satu bagian layar","c":9,"m":"assets/preview/092.mp4"},{"k":"093","n":"Kaca Pembesar","d":"Nunjukin detail kecil kayak tombol, angka, atau menu tanpa kehilangan gambaran utuh, review tampilan aplikasi","c":9,"m":"assets/preview/093.mp4"},{"k":"094","n":"Jejak Jari","d":"Tutorial aplikasi HP, alur ketuk dan geser, cara pakai dari HP","c":9,"m":"assets/preview/094.mp4"},{"k":"095","n":"Belah Dua","d":"Jelasin bagian-bagian satu layar kayak form atau pengaturan, kreator yang mau mukanya keliatan bareng layar","c":9,"m":"assets/preview/095.mp4"},{"k":"096","n":"Gelembung Muka","d":"Walkthrough ala rekam layar plus kamera, review aplikasi, VO santai, rekaman HP","c":9,"m":"assets/preview/096.mp4"},{"k":"097","n":"Awan Pastel","d":"Onboarding yang ramah, produk edukasi atau lifestyle, audiens umum","c":9,"m":"assets/preview/097.mp4"},{"k":"098","n":"Panggung Rilis","d":"Peluncuran produk atau fitur, teaser, iklan aplikasi","c":9,"m":"assets/preview/098.mp4"},{"k":"099","n":"Terminal Malam","d":"Alat ngoding, AI, otomasi, nunjukin proses di balik layar","c":9,"m":"assets/preview/099.mp4"},{"k":"100","n":"Coretan Tutorial","d":"Tutorial santai ala catatan sekolah, jelasin istilah atau bagian layar, contekan","c":9,"m":"assets/preview/100.mp4"},{"k":"101","n":"Mentah Matang","d":"Hasil edit video / foto, desain, renovasi, potong rambut, bersih-bersih, jasa yang hasilnya keliatan","c":10,"m":"assets/preview/101.mp4"},{"k":"102","n":"Garis Tebal","d":"Jasa / produk yang hasilnya keliatan, brand anak muda yang rame dan berani","c":10,"m":"assets/preview/102.mp4"},{"k":"103","n":"Tirai Geser","d":"Sebelum-sesudah dari sudut dan jarak yang sama: edit warna, retouch foto, cat ulang, bersih-bersih, renovasi","c":10,"m":"assets/preview/103.mp4"},{"k":"104","n":"Lini Masa","d":"Renovasi, progres belajar, proses bikin produk, progres usaha, perawatan barang","c":10,"m":"assets/preview/104.mp4"},{"k":"105","n":"Suara Pembeli","d":"Testimoni video 1 pembeli atau klien, review jujur, cerita pengalaman pakai produk / jasa","c":10,"m":"assets/preview/105.mp4"},{"k":"106","n":"Estafet Testimoni","d":"Kumpulan testimoni pembeli, peserta kelas, atau klien, video bukti sosial buat iklan","c":10,"m":"assets/preview/106.mp4"},{"k":"107","n":"Panggilan Video","d":"Testimoni dari sesi video call sama klien, wawancara pembeli online, review lewat panggilan","c":10,"m":"assets/preview/107.mp4"},{"k":"108","n":"Gulir Chat","d":"Bukti chat pembeli (WA, DM, marketplace), ucapan makasih, laporan hasil dari klien","c":10,"m":"assets/preview/108.mp4"},{"k":"109","n":"Dinding Ulasan","d":"Kumpulan ulasan marketplace, Google, atau komentar, bukti sosial, penutup video iklan","c":10,"m":"assets/preview/109.mp4"},{"k":"110","n":"Tumpukan Foto","d":"Foto unboxing atau hasil pakai dari pembeli, kiriman foto pelanggan, dokumentasi acara / kelas, portofolio","c":10,"m":"assets/preview/110.mp4"},{"k":"111","n":"Kalimat Emas","d":"1 ulasan atau komentar paling kuat yang mau dipamerin, penutup video iklan, konten kata pembeli yang mewah","c":10,"m":"assets/preview/111.mp4"}],"pembuka":[{"v":"","l":"Sama aja"},{"v":"013","l":"013 Kalimat Bayang"},{"v":"014","l":"014 Ketik Langsung"},{"v":"015","l":"015 Sensor Kata"},{"v":"016","l":"016 Judul Pembuka"},{"v":"017","l":"017 Bingkai Rekam"},{"v":"018","l":"018 Tarik Mundur"},{"v":"019","l":"019 Gelap Terang"},{"v":"020","l":"020 Foto Hidup"},{"v":"021","l":"021 Dorong Masuk"},{"v":"022","l":"022 Sampul Majalah"},{"v":"023","l":"023 Pawai Huruf"}],"penutup":[{"v":"","l":"Sama aja"},{"v":"002","l":"002 Kartu Kaca"},{"v":"003","l":"003 Karaoke Tebal"},{"v":"004","l":"004 Stabilo Neon"},{"v":"005","l":"005 Daftar Nomor"},{"v":"006","l":"006 Miring Elegan"},{"v":"007","l":"007 Kartu Melayang"},{"v":"008","l":"008 Selingan Layar"},{"v":"009","l":"009 Campur Animasi"},{"v":"010","l":"010 Stiker Jualan"},{"v":"011","l":"011 Judul Nempel"},{"v":"012","l":"012 Balas Komentar"},{"v":"013","l":"013 Kalimat Bayang"},{"v":"014","l":"014 Ketik Langsung"},{"v":"015","l":"015 Sensor Kata"},{"v":"016","l":"016 Judul Pembuka"},{"v":"017","l":"017 Bingkai Rekam"},{"v":"018","l":"018 Tarik Mundur"},{"v":"019","l":"019 Gelap Terang"},{"v":"020","l":"020 Foto Hidup"},{"v":"021","l":"021 Dorong Masuk"},{"v":"022","l":"022 Sampul Majalah"},{"v":"023","l":"023 Pawai Huruf"},{"v":"024","l":"024 Tulisan Hangat"},{"v":"025","l":"025 Label Merah"},{"v":"026","l":"026 Cap Stempel"},{"v":"027","l":"027 Kartu Poin"},{"v":"028","l":"028 Pesan Beruntun"},{"v":"029","l":"029 Gelombang Suara"},{"v":"030","l":"030 Garis Progres"},{"v":"031","l":"031 Ganti Latar"},{"v":"032","l":"032 Satu Kata"},{"v":"033","l":"033 Pil Warna"},{"v":"034","l":"034 Huruf Jumbo"},{"v":"035","l":"035 Tata Letak"},{"v":"036","l":"036 Merah Krem"},{"v":"037","l":"037 Tebal Tipis"},{"v":"038","l":"038 Montase Kata"},{"v":"039","l":"039 Tembus Pandang"},{"v":"040","l":"040 Lapis Editorial"},{"v":"041","l":"041 Lingkar Kepala"},{"v":"042","l":"042 Gema Kata"},{"v":"043","l":"043 Garis Tulis"},{"v":"044","l":"044 Ubin Kata"},{"v":"045","l":"045 Gulir Kalimat"},{"v":"046","l":"046 Dasbor Gelap"},{"v":"047","l":"047 Kursor Klik"},{"v":"048","l":"048 Krem Rapi"},{"v":"049","l":"049 Papan Kapur"},{"v":"050","l":"050 Spidol Putih"},{"v":"051","l":"051 Cetak Biru"},{"v":"052","l":"052 Koran Pagi"},{"v":"053","l":"053 Guntingan Kertas"},{"v":"054","l":"054 Piksel Jadul"},{"v":"055","l":"055 Bentuk Lentur"},{"v":"056","l":"056 Tabung Nyala"},{"v":"057","l":"057 Balok Pendar"},{"v":"058","l":"058 Kubus Rakit"},{"v":"059","l":"059 Drama Boneka"},{"v":"060","l":"060 Diorama Senja"},{"v":"061","l":"061 Kota Mainan"},{"v":"062","l":"062 Origami Lembut"},{"v":"063","l":"063 Krom Kilap"},{"v":"064","l":"064 Balon Empuk"},{"v":"065","l":"065 Tuts Mekanik"},{"v":"066","l":"066 Bidak Jalan"},{"v":"067","l":"067 Galeri Gips"},{"v":"079","l":"079 Kepala Bulat"},{"v":"080","l":"080 Kisah Angka"},{"v":"081","l":"081 Kelir Wayang"},{"v":"082","l":"082 Panel Komik"},{"v":"083","l":"083 Panggung Cerita"},{"v":"084","l":"084 Film Bisu"},{"v":"085","l":"085 Diorama Kotak"},{"v":"086","l":"086 Gerimis Sunyi"},{"v":"087","l":"087 Lampu Kamar"},{"v":"088","l":"088 Situs Kuno"},{"v":"089","l":"089 Sulam Benang"}],"aniPembuka":[{"v":"","l":"Sama aja"},{"v":"046","l":"046 Dasbor Gelap"},{"v":"047","l":"047 Kursor Klik"},{"v":"048","l":"048 Krem Rapi"},{"v":"049","l":"049 Papan Kapur"},{"v":"050","l":"050 Spidol Putih"},{"v":"051","l":"051 Cetak Biru"},{"v":"052","l":"052 Koran Pagi"},{"v":"054","l":"054 Piksel Jadul"},{"v":"055","l":"055 Bentuk Lentur"},{"v":"056","l":"056 Tabung Nyala"},{"v":"057","l":"057 Balok Pendar"},{"v":"058","l":"058 Kubus Rakit"},{"v":"059","l":"059 Drama Boneka"},{"v":"060","l":"060 Diorama Senja"},{"v":"061","l":"061 Kota Mainan"},{"v":"062","l":"062 Origami Lembut"},{"v":"063","l":"063 Krom Kilap"},{"v":"064","l":"064 Balon Empuk"},{"v":"065","l":"065 Tuts Mekanik"},{"v":"066","l":"066 Bidak Jalan"},{"v":"067","l":"067 Galeri Gips"},{"v":"079","l":"079 Kepala Bulat"},{"v":"080","l":"080 Kisah Angka"},{"v":"081","l":"081 Kelir Wayang"},{"v":"082","l":"082 Panel Komik"},{"v":"083","l":"083 Panggung Cerita"},{"v":"084","l":"084 Film Bisu"},{"v":"085","l":"085 Diorama Kotak"},{"v":"086","l":"086 Gerimis Sunyi"},{"v":"087","l":"087 Lampu Kamar"},{"v":"088","l":"088 Situs Kuno"},{"v":"089","l":"089 Sulam Benang"}],"aniPenutup":[{"v":"","l":"Sama aja"},{"v":"046","l":"046 Dasbor Gelap"},{"v":"047","l":"047 Kursor Klik"},{"v":"048","l":"048 Krem Rapi"},{"v":"049","l":"049 Papan Kapur"},{"v":"050","l":"050 Spidol Putih"},{"v":"051","l":"051 Cetak Biru"},{"v":"052","l":"052 Koran Pagi"},{"v":"054","l":"054 Piksel Jadul"},{"v":"055","l":"055 Bentuk Lentur"},{"v":"056","l":"056 Tabung Nyala"},{"v":"057","l":"057 Balok Pendar"},{"v":"058","l":"058 Kubus Rakit"},{"v":"059","l":"059 Drama Boneka"},{"v":"060","l":"060 Diorama Senja"},{"v":"061","l":"061 Kota Mainan"},{"v":"062","l":"062 Origami Lembut"},{"v":"063","l":"063 Krom Kilap"},{"v":"064","l":"064 Balon Empuk"},{"v":"065","l":"065 Tuts Mekanik"},{"v":"066","l":"066 Bidak Jalan"},{"v":"067","l":"067 Galeri Gips"},{"v":"079","l":"079 Kepala Bulat"},{"v":"080","l":"080 Kisah Angka"},{"v":"081","l":"081 Kelir Wayang"},{"v":"082","l":"082 Panel Komik"},{"v":"083","l":"083 Panggung Cerita"},{"v":"084","l":"084 Film Bisu"},{"v":"085","l":"085 Diorama Kotak"},{"v":"086","l":"086 Gerimis Sunyi"},{"v":"087","l":"087 Lampu Kamar"},{"v":"088","l":"088 Situs Kuno"},{"v":"089","l":"089 Sulam Benang"}],"brandDefault":"#8b5cf6","notePlaceholder":"contoh: kata kuncinya capek sama tidur nyenyak"};
+const PIN_HASH='7838e993b3eb5b33b7069ba7bba6d877a8a0adfd179c5ebb9ff96fc6a49cbaa7';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LS={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- PIN ---------- */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const unlocked=()=>LS.get('adi_auth')===PIN_HASH;
+function showApp(){$('#lock').hidden=true;$('#app').hidden=false;route()}
+function showLock(){$('#app').hidden=true;$('#lock').hidden=false;$('#pin').value='';$('#pin').focus()}
+$('#lockform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const h=await sha('editor-adi:'+$('#pin').value.trim());
+  if(h===PIN_HASH){LS.set('adi_auth',PIN_HASH);$('#lockerr').textContent='';showApp()}
+  else{$('#lockerr').textContent='PIN salah.';const b=$('.lockbox');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#pin').select()}
+});
+$('#logout').onclick=()=>{try{localStorage.removeItem('adi_auth')}catch{}showLock()};
+
+/* ---------- Navigasi ---------- */
+const PAGES=['mulai','galeri','tutorial','bantuan'];
+function route(){
+  let p=location.hash.slice(1);if(!PAGES.includes(p))p='mulai';
+  PAGES.forEach(x=>$('#p-'+x).hidden=x!==p);
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('#side').classList.remove('open');
+  if(p==='galeri')observe();
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$$('#nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.p});
+$$('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+$('#menu').onclick=()=>$('#side').classList.toggle('open');
+
+/* ---------- Galeri ---------- */
+const CATS=['Semua',1,2,3,4,5,6,7,8,9,10];
+const CATN=['Iklan monolog','Hook 3 detik pertama','Monolog IG / TikTok','Typography','Explainer animasi 2D','Animasi 3D','Video teks + lagu','Storytelling animasi Shorts','Demo produk / rekam layar','Testimoni & bukti'];
+let cat='Semua',query='';
+$('#chips').innerHTML=CATS.map(c=>`<button class="chip${c==='Semua'?' on':''}" data-c="${c}">${c==='Semua'?'Semua':c+'. '+CATN[c-1]}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c==='Semua'?'Semua':+b.dataset.c;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#q').oninput=e=>{query=e.target.value;render()};
+
+const norm=s=>s.toLowerCase();
+function match(s){
+  if(cat!=='Semua'&&s.c!==cat)return false;
+  const q=norm(query.trim());if(!q)return true;
+  return q.split(/\s+/).every(w=>norm(s.k+' '+s.n+' '+s.d).includes(w));
+}
+let io;
+function observe(){
+  io&&io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(en=>{
+    const v=en.target;
+    if(en.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause();
+  }),{rootMargin:'150px'});
+  $$('#grid video').forEach(v=>io.observe(v));
+}
+function render(){
+  const list=DATA.styles.filter(match);
+  $('#count').textContent=list.length+' dari '+DATA.styles.length+' style';
+  $('#grid').innerHTML=list.length?list.map(s=>`
+  <article class="card" data-k="${s.k}">
+    <div class="thumb"><video data-src="${s.m}" muted loop playsinline preload="none" disablepictureinpicture></video><span class="badge">${s.k}</span></div>
+    <div class="cbody"><h3>${esc(s.n)}</h3><p>${esc(s.d)}</p><button class="use" type="button">Pakai style editing ini</button></div>
+  </article>`).join(''):'<div class="empty">Gak ada style yang cocok. Coba kata lain.</div>';
+  observe();
+}
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)openModal(c.dataset.k)};
+
+/* ---------- Modal Racik Perintah ---------- */
+const COLORS=[['Kuning','#FFD54A'],['Oranye','#FF9F43'],['Hijau Mint','#7FE3B4'],['Biru Muda','#7CC4FF'],['Putih','#FFFFFF']];
+const st={k:null,v:'latest',color:0,brand:false};
+let brandColor=LS.get('adi_brand',DATA.brandDefault);
+const byK=k=>DATA.styles.find(s=>s.k===k);
+
+$('#sw').innerHTML=COLORS.map((c,i)=>`<button type="button" class="dot${i?'':' on'}" data-i="${i}" title="${c[0]} ${c[1]}" aria-label="${c[0]}" style="background:${c[1]}"></button>`).join('')+
+ `<label class="brandbtn" id="brandbtn"><i id="bdot"></i><span id="btxt">Warna merek gua</span><input type="color" id="bpick" value="${brandColor}"></label>`;
+const fill=(id,arr)=>$(id).innerHTML=arr.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('');
+const isAnim=k=>+k>=46&&+k<=89;
+function fillDrops(){
+  const keep=[$('#pembuka').value,$('#penutup').value],a=isAnim(st.k);
+  const L=arr=>arr.filter(o=>o.v!==st.k);
+  fill('#pembuka',L(a?DATA.aniPembuka:DATA.pembuka));fill('#penutup',L(a?DATA.aniPenutup:DATA.penutup));
+  $('#pembuka').value=keep[0];if($('#pembuka').value!==keep[0])$('#pembuka').value='';
+  $('#penutup').value=keep[1];if($('#penutup').value!==keep[1])$('#penutup').value='';
+  $('#hint').textContent=a?'Style editing animasi gak bisa dikasih pembuka Hook (gak ada muka). Pembuka sama penutupnya pakai style editing animasi juga.':'Pembuka pakai style editing Hook 3 detik (013-023).';
+}
+
+function colorInfo(){return st.brand?['merek',brandColor.toUpperCase()]:[COLORS[st.color][0].toLowerCase(),COLORS[st.color][1]]}
+function paintBrand(){
+  $('#brandbtn').style.setProperty('--bc',brandColor);
+  $('#brandbtn').classList.toggle('on',st.brand);
+}
+function build(){
+  const [cn,hex]=colorInfo();
+  let t=`/editor ${st.k} Edit `+(st.v==='name'&&$('#fname').value.trim()?`video "${$('#fname').value.trim()}" di folder raw`:'video terbaru di folder raw')+'.';
+  const pb=$('#pembuka').value,pn=$('#penutup').value;
+  if(pb)t+=` Pembuka pakai style editing ${pb} ${byK(pb)?.n||''} (Hook 3 detik).`;
+  if(pn)t+=` Penutup pakai style editing ${pn} ${byK(pn)?.n||''}.`;
+  t+=` Kata kunci warna ${cn} (${hex}).`;
+  const n=$('#note').value.trim();
+  if(n)t+=` Kata kunci / catatan: ${n}.`;
+  $('#cmd').textContent=t.replace(/\s+\./g,'.').replace(/\.\.$/,'.');
+  $('#copy').classList.remove('ok');$('#copy').textContent='Salin perintah';
+}
+function setStyle(k){
+  st.k=k;const s=byK(k);fillDrops();
+  $('#seltitle').textContent=`${s.k} ${s.n}`;
+  const v=$('#selvid');v.src=s.m;v.play().catch(()=>{});
+  build();
+}
+function openModal(k){
+  setStyle(k);$('#picker').hidden=true;
+  $('#modal').hidden=false;document.body.style.overflow='hidden';
+  $('.mbox').scrollTop=0;
+}
+function closeModal(){$('#modal').hidden=true;document.body.style.overflow='';$('#selvid').pause()}
+$('#mclose').onclick=closeModal;
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+
+$('#vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.v=b.dataset.v;$$('#vseg button').forEach(x=>x.classList.toggle('on',x===b));$('#fname').hidden=st.v!=='name';if(st.v==='name')$('#fname').focus();build()};
+['#fname','#pembuka','#penutup','#note'].forEach(s=>$(s).addEventListener('input',build));
+$('#sw').addEventListener('click',e=>{
+  const d=e.target.closest('.dot');
+  if(d){st.brand=false;st.color=+d.dataset.i;$$('.dot').forEach(x=>x.classList.toggle('on',x===d));paintBrand();build()}
+});
+$('#bpick').addEventListener('input',e=>{brandColor=e.target.value;LS.set('adi_brand',brandColor);st.brand=true;$$('.dot').forEach(x=>x.classList.remove('on'));paintBrand();build()});
+$('#bpick').addEventListener('click',()=>{ // klik kedua pada warna tersimpan langsung memilihnya
+  if(LS.get('adi_brand')&&!st.brand){st.brand=true;$$('.dot').forEach(x=>x.classList.remove('on'));paintBrand();build()}
+});
+
+$('#copy').onclick=async()=>{
+  const t=$('#cmd').textContent,b=$('#copy');
+  try{await navigator.clipboard.writeText(t)}catch{
+    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch{}a.remove();
+  }
+  b.classList.add('ok');b.textContent='Tersalin ✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='Salin perintah'},1800);
+};
+
+/* Ganti style */
+function renderPicker(){
+  const q=norm($('#pq').value.trim());
+  $('#pgrid').innerHTML=DATA.styles.filter(s=>!q||norm(s.k+' '+s.n).includes(q)).map(s=>`<button type="button" data-k="${s.k}" title="${esc(s.n)}">${s.k}</button>`).join('');
+}
+$('#swap').onclick=()=>{const p=$('#picker');p.hidden=!p.hidden;if(!p.hidden){$('#pq').value='';renderPicker();$('#pq').focus()}};
+$('#pq').oninput=renderPicker;
+$('#pgrid').onclick=e=>{const b=e.target.closest('button');if(b){setStyle(b.dataset.k);$('#picker').hidden=true}};
+
+/* ---------- Init ---------- */
+paintBrand();render();
+if(unlocked())showApp();else showLock();
+</script>
+</body>
+</html>
